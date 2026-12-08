@@ -5,8 +5,14 @@ import time
 from aiogram import Bot, Dispatcher, types
 from aiogram.filters import Command
 from aiohttp import web
+from supabase import create_client, Client
 
 TOKEN = "8831044261:AAE6ZN0RNa-lD-4SXeUWMgVciwXVLqzpMl4"
+
+SUPABASE_URL = "https://idogacdfcspvthysphck.supabase.co"
+SUPABASE_KEY = "sb_publishable_bFkTbY6emrEfIWvQCY118Q_6JmHj5jp"
+
+supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
 
 from aiogram.client.session.aiohttp import AiohttpSession
 
@@ -41,80 +47,101 @@ async def grow(message: types.Message):
     user_name = message.from_user.first_name
     current_time = time.time()
 
-    cursor.execute("SELECT fat, last_click FROM users WHERE user_id = ?", (user_id,))
-    result = cursor.fetchone()
+    # Ищем данные в Supabase
+    response = supabase.table('users').select('fat', 'last_click').eq('user_id', user_id).execute()
+    result = response.data
 
-    if result is None:
-        cursor.execute("INSERT INTO users (user_id, fat, last_click) VALUES (?, ?, ?)", (user_id, skladki, current_time))
-        conn.commit()
+    if not result: # Если список пустой (пользователя нет)
+        # Создаем нового пользователя
+        supabase.table('users').insert({
+            'user_id': user_id, 
+            'fat': skladki, 
+            'last_click': current_time
+        }).execute()
         await message.answer(f"{user_name} отрастил(а) {skladki} жировых складок")
     else:
-        fat, last_click = result
-    
+        fat = result[0]['fat']
+        last_click = result[0]['last_click']
+
         if current_time - last_click < 900:
             remaining = int(900 - (current_time - last_click))
             minutes = remaining // 60
             seconds = remaining % 60
-            await message.answer(f"Ты уже отрастил(а) складки жира, подожди {minutes} мин. {seconds} сек. чтоб отращивать складки")
+            await message.answer(f"Ты уже отрастил(а) складки жира, подожди {minutes} мин. {seconds} сек. чтобы отращивать складки")
         else:
             new_fat = fat + skladki
-            cursor.execute("UPDATE users SET fat = ?, last_click = ? WHERE user_id = ?", (new_fat, current_time, user_id))
-            conn.commit()
+            
+            # Сохраняем обновления в Supabase
+            supabase.table('users').update({
+                'fat': new_fat, 
+                'last_click': current_time
+            }).eq('user_id', user_id).execute()
+            
             await message.answer(f"{user_name} отрастил(а) {skladki} жировых складок")
 
 @dp.message(lambda message: message.text == "Посмотреть количество жировых складок")
 async def check_fat(message: types.Message):
     user_id = message.from_user.id
     user_name = message.from_user.first_name
-    
-    cursor.execute("SELECT fat FROM users WHERE user_id = ?", (user_id,))
-    result = cursor.fetchone()
-    
-    if result is None:
-        await message.answer(f"У {user_name} пока 0 жировых складок. Жми 'Отрастить Жир'.")
+
+    # Ищем данные в Supabase
+    response = supabase.table('users').select('fat').eq('user_id', user_id).execute()
+    result = response.data
+
+    if not result:
+        await message.answer(f"{user_name} пока 0 жировых складок. Жми 'Отрастить Жир'.")
     else:
-        await message.answer(f"У {user_name} отрощенно {result[0]} жировых складок")
+        await message.answer(f"{user_name} отрощено {result[0]['fat']} жировых складок")
 
 #Команды для группы
 @dp.message(Command("otrastit_zir"))
 async def otrastir_zir_group(message: types.Message):
     skladki = random.randint(1, 5)
-    user_id = message.from_user.id 
-    user_name = message.from_user.first_name 
+    user_id = message.from_user.id
+    user_name = message.from_user.first_name
     current_time = time.time()
-    
-    cursor.execute("SELECT fat, last_click FROM users WHERE user_id = ?", (user_id,))
-    result = cursor.fetchone()
-    
-    if result is None:
-        cursor.execute("INSERT INTO users (user_id, fat, last_click) VALUES (?, ?, ?)", (user_id, skladki, current_time))
-        conn.commit()
+
+    # Ищем данные в Supabase
+    response = supabase.table('users').select('fat', 'last_click').eq('user_id', user_id).execute()
+    result = response.data
+
+    if not result:
+        supabase.table('users').insert({
+            'user_id': user_id, 
+            'fat': skladki, 
+            'last_click': current_time
+        }).execute()
         await message.reply(f"{user_name} отрастил(а) {skladki} жировых складок")
     else:
-        fat, last_click = result
+        fat = result[0]['fat']
+        last_click = result[0]['last_click']
+
         if current_time - last_click < 900:
             remaining = int(900 - (current_time - last_click))
             minutes = remaining // 60
             seconds = remaining % 60
-            await message.reply(f"Ты уже отрастил(а) складки жира, подожди {minutes} мин. {seconds} сек. чтоб отращивать складки")
+            await message.reply(f"Ты уже отрастил(а) складки жира, подожди {minutes} мин. {seconds} сек. чтобы отращивать складки")
         else:
             new_fat = fat + skladki
-            cursor.execute("UPDATE users SET fat = ?, last_click = ? WHERE user_id = ?", (new_fat, current_time, user_id))
-            conn.commit()
+            supabase.table('users').update({
+                'fat': new_fat, 
+                'last_click': current_time
+            }).eq('user_id', user_id).execute()
             await message.reply(f"{user_name} отрастил(а) {skladki} жировых складок")
 
 @dp.message(Command("show_zir"))
 async def show_zir_group(message: types.Message):
     user_id = message.from_user.id
     user_name = message.from_user.first_name
-    
-    cursor.execute("SELECT fat FROM users WHERE user_id = ?", (user_id,))
-    result = cursor.fetchone()
-    
-    if result is None:
+
+    # Ищем данные в Supabase
+    response = supabase.table('users').select('fat').eq('user_id', user_id).execute()
+    result = response.data
+
+    if not result:
         await message.reply(f"У {user_name} пока 0 жировых складок")
     else:
-        await message.reply(f"У {user_name} отрощенно {result[0]} жировых складок")
+        await message.reply(f"У {user_name} отрощено {result[0]['fat']} жировых складок")
 
 # КОМАНДЫ ЧЕРЕЗ ТЕКСТ БЕЗ СЛЭША
 
@@ -124,39 +151,48 @@ async def grow_by_text(message: types.Message):
     user_name = message.from_user.first_name
     current_time = time.time()
     skladki = random.randint(1, 5)
-    
-    cursor.execute("SELECT fat, last_click FROM users WHERE user_id = ?", (user_id,))
-    result = cursor.fetchone()
-    
-    if result is None:
-        cursor.execute("INSERT INTO users (user_id, fat, last_click) VALUES (?, ?, ?)", (user_id, skladki, current_time))
-        conn.commit()
+
+    # Ищем данные в Supabase
+    response = supabase.table('users').select('fat', 'last_click').eq('user_id', user_id).execute()
+    result = response.data
+
+    if not result:
+        supabase.table('users').insert({
+            'user_id': user_id, 
+            'fat': skladki, 
+            'last_click': current_time
+        }).execute()
         await message.reply(f"{user_name} отрастил(а) {skladki} жировых складок")
     else:
-        fat, last_click = result
+        fat = result[0]['fat']
+        last_click = result[0]['last_click']
+
         if current_time - last_click < 900:
             remaining = int(900 - (current_time - last_click))
             minutes = remaining // 60
             seconds = remaining % 60
-            await message.reply(f"Ты уже отрастил(а) складки жира, подожди {minutes} мин. {seconds} сек. чтоб отращивать складки")
+            await message.reply(f"Ты уже отрастил(а) складки жира, подожди {minutes} мин. {seconds} сек. чтобы отращивать складки")
         else:
             new_fat = fat + skladki
-            cursor.execute("UPDATE users SET fat = ?, last_click = ? WHERE user_id = ?", (new_fat, current_time, user_id))
-            conn.commit()
+            supabase.table('users').update({
+                'fat': new_fat, 
+                'last_click': current_time
+            }).eq('user_id', user_id).execute()
             await message.reply(f"{user_name} отрастил(а) {skladki} жировых складок")
 
 @dp.message(lambda message: message.text and message.text.lower() == "посмотреть жир")
 async def check_by_text(message: types.Message):
     user_id = message.from_user.id
     user_name = message.from_user.first_name
-    
-    cursor.execute("SELECT fat FROM users WHERE user_id = ?", (user_id,))
-    result = cursor.fetchone()
-    
-    if result is None:
+
+    # Ищем данные в Supabase
+    response = supabase.table('users').select('fat').eq('user_id', user_id).execute()
+    result = response.data
+
+    if not result:
         await message.reply(f"У {user_name} пока 0 жировых складок")
     else:
-        await message.reply(f"У {user_name} отрощенно {result[0]} жировых складок")
+        await message.reply(f"У {user_name} отрощено {result[0]['fat']} жировых складок")
 
 # ПОМОЩЬ (И ЧЕРЕЗ СЛЭШ, И ЧЕРЕЗ ТЕКСТ)
 @dp.message(Command("help"))
