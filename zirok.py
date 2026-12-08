@@ -116,8 +116,8 @@ async def otrastir_zir_group(message: types.Message):
         fat = result[0]['fat']
         last_click = result[0]['last_click']
 
-        if current_time - last_click < 900:
-            remaining = int(900 - (current_time - last_click))
+        if current_time - last_click < 30:
+            remaining = int(30 - (current_time - last_click))
             minutes = remaining // 60
             seconds = remaining % 60
             await message.reply(f"Ты уже отрастил(а) складки жира, подожди {minutes} мин. {seconds} сек. чтобы отращивать складки")
@@ -167,8 +167,8 @@ async def grow_by_text(message: types.Message):
         fat = result[0]['fat']
         last_click = result[0]['last_click']
 
-        if current_time - last_click < 900:
-            remaining = int(900 - (current_time - last_click))
+        if current_time - last_click < 30:
+            remaining = int(30 - (current_time - last_click))
             minutes = remaining // 60
             seconds = remaining % 60
             await message.reply(f"Ты уже отрастил(а) складки жира, подожди {minutes} мин. {seconds} сек. чтобы отращивать складки")
