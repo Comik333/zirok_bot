@@ -1,2 +1,4 @@
 aiogram
 aiohttp_socks
+aiogram
+supabase
