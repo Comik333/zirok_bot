@@ -81,6 +81,7 @@ async def grow(message: types.Message):
             new_fat = fat + skladki
 
         # --- СИСТЕМА ВЫПАДЕНИЯ КАРТОЧЕК ---
+        print("ПРОВЕРКА 1: дошли до карточек")
         if random.randint(1, 100) <= 15: # 15% шанс, что карточка выпадет
             chance = random.randint(1, 100)
     
@@ -106,8 +107,8 @@ async def grow(message: types.Message):
                 'fat': new_fat, 
                 'last_click': current_time
             }).eq('user_id', user_id).execute()
-            
             await message.answer(f"{user_name} отрастил(а) {skladki} жировых складок")
+            print("ПРОВЕРКА 2: отрправляю сообщение")
 
 @dp.message(lambda message: message.text == "Посмотреть количество жировых складок")
 async def check_fat(message: types.Message):
@@ -156,6 +157,7 @@ async def otrastir_zir_group(message: types.Message):
             new_fat = fat + skladki
 
          # --- СИСТЕМА ВЫПАДЕНИЯ КАРТОЧЕК ---
+        print("ПРОВЕРКА 1: дошли до карточек")
         if random.randint(1, 100) <= 15: # 15% шанс, что карточка выпадет
             chance = random.randint(1, 100)
     
@@ -181,6 +183,7 @@ async def otrastir_zir_group(message: types.Message):
                 'last_click': current_time
             }).eq('user_id', user_id).execute()
             await message.reply(f"{user_name} отрастил(а) {skladki} жировых складок")
+            print("ПРОВЕРКА 2: отрправляю сообщение")
 
 @dp.message(Command("show_zir"))
 async def show_zir_group(message: types.Message):
@@ -229,6 +232,7 @@ async def grow_by_text(message: types.Message):
             new_fat = fat + skladki
 
         # --- СИСТЕМА ВЫПАДЕНИЯ КАРТОЧЕК ---
+        print("ПРОВЕРКА 1: дошли до карточек")
         if random.randint(1, 100) <= 15: # 15% шанс, что карточка выпадет
             chance = random.randint(1, 100)
     
@@ -254,6 +258,7 @@ async def grow_by_text(message: types.Message):
                 'last_click': current_time
             }).eq('user_id', user_id).execute()
             await message.reply(f"{user_name} отрастил(а) {skladki} жировых складок")
+            print("ПРОВЕРКА 2: отрправляю сообщение")
 
 @dp.message(lambda message: message.text and message.text.lower() == "посмотреть жир")
 async def check_by_text(message: types.Message):
