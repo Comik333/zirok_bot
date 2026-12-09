@@ -81,43 +81,25 @@ async def grow(message: types.Message):
             new_fat = fat + skladki
 
         # --- СИСТЕМА ВЫПАДЕНИЯ КАРТОЧЕК ---
-        global_chance = random.randint(1, 100)
-
-        if global_chance <= 15: 
-            card_roll = random.randint(1, 100)
+        if random.randint(1, 100) <= 15: # 15% шанс, что карточка выпадет
+            chance = random.randint(1, 100)
     
-            if card_roll <= 60:
-            # Обычная
+            if chance <= 60:
                 card = random.choice(COMMON_CARDS)
-            new_fat += 5
-            await message.reply_photo(
-                photo=types.FSInputFile(card["img"]), # Берет картинку из списка
-                caption=card["text"] # Берет текст из списка
-            )
-        elif card_roll <= 94:
-            # Редкая
-            card = random.choice(RARE_CARDS)
-            new_fat += 15
-            await message.reply_photo(
-                photo=types.FSInputFile(card["img"]),
-                caption=card["text"]
-            )
-        elif card_roll <= 99:
-            # Легендарная
-            card = random.choice(LEGENDARY_CARDS)
-            new_fat += 50
-            await message.reply_photo(
-                photo=types.FSInputFile(card["img"]),
-                caption=card["text"]
-            )
-        elif card_roll <= 100:
-            # Мистическая
-            card = random.choice(MYSTIC_CARDS)
-            new_fat += 100
-            await message.reply_photo(
-                photo=types.FSInputFile(card["img"]),
-                caption=card["text"]
-            )
+                new_fat += 5
+                await message.reply_photo(photo=types.FSInputFile(card["img"]), caption=card["text"])
+            elif chance <= 94:
+                card = random.choice(RARE_CARDS)
+                new_fat += 15
+                await message.reply_photo(photo=types.FSInputFile(card["img"]), caption=card["text"])
+            elif chance <= 99:
+                card = random.choice(LEGENDARY_CARDS)
+                new_fat += 50
+                await message.reply_photo(photo=types.FSInputFile(card["img"]), caption=card["text"])
+            else:
+                card = random.choice(MYSTIC_CARDS)
+                new_fat += 100
+                await message.reply_photo(photo=types.FSInputFile(card["img"]), caption=card["text"])
 
             # Сохраняем обновления в Supabase
             supabase.table('users').update({
@@ -173,45 +155,27 @@ async def otrastir_zir_group(message: types.Message):
         else:
             new_fat = fat + skladki
 
-        # --- СИСТЕМА ВЫПАДЕНИЯ КАРТОЧЕК ---
-        global_chance = random.randint(1, 100)
-
-        if global_chance <= 15: 
-            card_roll = random.randint(1, 100)
+         # --- СИСТЕМА ВЫПАДЕНИЯ КАРТОЧЕК ---
+        if random.randint(1, 100) <= 15: # 15% шанс, что карточка выпадет
+            chance = random.randint(1, 100)
     
-            if card_roll <= 60:
-            # Обычная
+            if chance <= 60:
                 card = random.choice(COMMON_CARDS)
-            new_fat += 5
-            await message.reply_photo(
-                photo=types.FSInputFile(card["img"]), # Берет картинку из списка
-                caption=card["text"] # Берет текст из списка
-            )
-        elif card_roll <= 94:
-            # Редкая
-            card = random.choice(RARE_CARDS)
-            new_fat += 15
-            await message.reply_photo(
-                photo=types.FSInputFile(card["img"]),
-                caption=card["text"]
-            )
-        elif card_roll <= 99:
-            # Легендарная
-            card = random.choice(LEGENDARY_CARDS)
-            new_fat += 50
-            await message.reply_photo(
-                photo=types.FSInputFile(card["img"]),
-                caption=card["text"]
-            )
-        else:
-            # Мистическая
-            card = random.choice(MYSTIC_CARDS)
-            new_fat += 100
-            await message.reply_photo(
-                photo=types.FSInputFile(card["img"]),
-                caption=card["text"]
-            )
-
+                new_fat += 5
+                await message.reply_photo(photo=types.FSInputFile(card["img"]), caption=card["text"])
+            elif chance <= 94:
+                card = random.choice(RARE_CARDS)
+                new_fat += 15
+                await message.reply_photo(photo=types.FSInputFile(card["img"]), caption=card["text"])
+            elif chance <= 99:
+                card = random.choice(LEGENDARY_CARDS)
+                new_fat += 50
+                await message.reply_photo(photo=types.FSInputFile(card["img"]), caption=card["text"])
+            else:
+                card = random.choice(MYSTIC_CARDS)
+                new_fat += 100
+                await message.reply_photo(photo=types.FSInputFile(card["img"]), caption=card["text"])
+            
             supabase.table('users').update({
                 'fat': new_fat, 
                 'last_click': current_time
@@ -265,43 +229,25 @@ async def grow_by_text(message: types.Message):
             new_fat = fat + skladki
 
         # --- СИСТЕМА ВЫПАДЕНИЯ КАРТОЧЕК ---
-        global_chance = random.randint(1, 100)
-
-        if global_chance <= 15: 
-            card_roll = random.randint(1, 100)
+        if random.randint(1, 100) <= 15: # 15% шанс, что карточка выпадет
+            chance = random.randint(1, 100)
     
-            if card_roll <= 60:
-            # Обычная
+            if chance <= 60:
                 card = random.choice(COMMON_CARDS)
-            new_fat += 5
-            await message.reply_photo(
-                photo=types.FSInputFile(card["img"]), # Берет картинку из списка
-                caption=card["text"] # Берет текст из списка
-            )
-        elif card_roll <= 94:
-            # Редкая
-            card = random.choice(RARE_CARDS)
-            new_fat += 15
-            await message.reply_photo(
-                photo=types.FSInputFile(card["img"]),
-                caption=card["text"]
-            )
-        elif card_roll <= 99:
-            # Легендарная
-            card = random.choice(LEGENDARY_CARDS)
-            new_fat += 50
-            await message.reply_photo(
-                photo=types.FSInputFile(card["img"]),
-                caption=card["text"]
-            )
-        elif card_roll <= 100:
-            # Мистическая
-            card = random.choice(MYSTIC_CARDS)
-            new_fat += 150
-            await message.reply_photo(
-                photo=types.FSInputFile(card["img"]),
-                caption=card["text"]
-            )
+                new_fat += 5
+                await message.reply_photo(photo=types.FSInputFile(card["img"]), caption=card["text"])
+            elif chance <= 94:
+                card = random.choice(RARE_CARDS)
+                new_fat += 15
+                await message.reply_photo(photo=types.FSInputFile(card["img"]), caption=card["text"])
+            elif chance <= 99:
+                card = random.choice(LEGENDARY_CARDS)
+                new_fat += 50
+                await message.reply_photo(photo=types.FSInputFile(card["img"]), caption=card["text"])
+            else:
+                card = random.choice(MYSTIC_CARDS)
+                new_fat += 100
+                await message.reply_photo(photo=types.FSInputFile(card["img"]), caption=card["text"])
 
             supabase.table('users').update({
                 'fat': new_fat, 
