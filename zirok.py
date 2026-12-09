@@ -113,7 +113,7 @@ async def grow(message: types.Message):
         elif card_roll <= 100:
             # Мистическая
             card = random.choice(MYSTIC_CARDS)
-            new_fat += 150
+            new_fat += 100
             await message.reply_photo(
                 photo=types.FSInputFile(card["img"]),
                 caption=card["text"]
@@ -206,7 +206,7 @@ async def otrastir_zir_group(message: types.Message):
         elif card_roll <= 100:
             # Мистическая
             card = random.choice(MYSTIC_CARDS)
-            new_fat += 150
+            new_fat += 100
             await message.reply_photo(
                 photo=types.FSInputFile(card["img"]),
                 caption=card["text"]
@@ -297,7 +297,7 @@ async def grow_by_text(message: types.Message):
         elif card_roll <= 100:
             # Мистическая
             card = random.choice(MYSTIC_CARDS)
-            new_fat += 150
+            new_fat += 100
             await message.reply_photo(
                 photo=types.FSInputFile(card["img"]),
                 caption=card["text"]
