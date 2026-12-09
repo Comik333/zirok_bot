@@ -102,6 +102,9 @@ async def grow(message: types.Message):
                 new_fat += 100
                 await message.reply_photo(photo=types.FSInputFile(card["img"]), caption=card["text"])
 
+        else:
+            pass
+
             # Сохраняем обновления в Supabase
             supabase.table('users').update({
                 'fat': new_fat, 
@@ -177,6 +180,9 @@ async def otrastir_zir_group(message: types.Message):
                 card = random.choice(MYSTIC_CARDS)
                 new_fat += 100
                 await message.reply_photo(photo=types.FSInputFile(card["img"]), caption=card["text"])
+
+        else:
+            pass
             
             supabase.table('users').update({
                 'fat': new_fat, 
@@ -252,6 +258,9 @@ async def grow_by_text(message: types.Message):
                 card = random.choice(MYSTIC_CARDS)
                 new_fat += 100
                 await message.reply_photo(photo=types.FSInputFile(card["img"]), caption=card["text"])
+
+        else:
+            pass
 
             supabase.table('users').update({
                 'fat': new_fat, 
