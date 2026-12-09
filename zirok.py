@@ -19,15 +19,24 @@ from aiogram.client.session.aiohttp import AiohttpSession
 bot = Bot(token=TOKEN)
 dp = Dispatcher()
 
-conn = sqlite3.connect('zir.db')
-cursor = conn.cursor()
-cursor.execute('''CREATE TABLE IF NOT EXISTS users
-                  (user_id INTEGER PRIMARY KEY, fat INTEGER)''')
-try:
-    cursor.execute("ALTER TABLE users ADD COLUMN last_click REAL DEFAULT 0")
-except sqlite3.OperationalError:
-    pass
-conn.commit()
+# --- СПИСКИ КАРТОЧЕК (КАРТИНКА + ТЕКСТ) ---
+COMMON_CARDS = [
+    {"img": "com1.jpg", "text": "Тебе выпала обычная карточка 'Булочка подушка'. Бонус +5 складок жира"}
+]
+
+RARE_CARDS = [
+    {"img": "rare1.jpg", "text": "Тебе выпала редкая карточка 'Мама гриб несет попу'. Бонус: +15 складок"},
+    {"img": "rare2.jpg", "text": "Тебе выпала редкая карточка 'Зубастые Рональдо на четвереньках'. Бонус: +15 складок"}
+]
+
+LEGENDARY_CARDS = [
+    {"img": "leg1.jpg", "text": "Поздравляю тебе выпала легендарная карточка 'Балдежная Булочка в космосе'!! Бонус: +50 складок"},
+    {"img": "leg2.jpg", "text": "Поздравляю тебе выпала легендарная карточка 'Булочка с космонавтами'. Бонус: +50 складок"}
+]
+
+MYSTIC_CARDS = [
+    {"img": "myst.jpg", "text": "ЧТООО, мистическая карточка 'Булочка Шарик'! Бонус: +100 складок"}
+]
 
 @dp.message(Command("start"))
 async def start(message: types.Message):
@@ -70,7 +79,46 @@ async def grow(message: types.Message):
             await message.answer(f"Ты уже отрастил(а) складки жира, подожди {minutes} мин. {seconds} сек. чтобы отращивать складки")
         else:
             new_fat = fat + skladki
-            
+
+        # --- СИСТЕМА ВЫПАДЕНИЯ КАРТОЧЕК ---
+        global_chance = random.randint(1, 100)
+
+        if global_chance <= 15: 
+            card_roll = random.randint(1, 100)
+    
+            if card_roll <= 60:
+            # Обычная
+                card = random.choice(COMMON_CARDS)
+            new_fat += 5
+            await message.reply_photo(
+                photo=types.FSInputFile(card["img"]), # Берет картинку из списка
+                caption=card["text"] # Берет текст из списка
+            )
+        elif card_roll <= 94:
+            # Редкая
+            card = random.choice(RARE_CARDS)
+            new_fat += 15
+            await message.reply_photo(
+                photo=types.FSInputFile(card["img"]),
+                caption=card["text"]
+            )
+        elif card_roll <= 99:
+            # Легендарная
+            card = random.choice(LEGENDARY_CARDS)
+            new_fat += 50
+            await message.reply_photo(
+                photo=types.FSInputFile(card["img"]),
+                caption=card["text"]
+            )
+        elif card_roll <= 100:
+            # Мистическая
+            card = random.choice(MYSTIC_CARDS)
+            new_fat += 150
+            await message.reply_photo(
+                photo=types.FSInputFile(card["img"]),
+                caption=card["text"]
+            )
+
             # Сохраняем обновления в Supabase
             supabase.table('users').update({
                 'fat': new_fat, 
@@ -92,6 +140,7 @@ async def check_fat(message: types.Message):
         await message.answer(f"{user_name} пока 0 жировых складок. Жми 'Отрастить Жир'.")
     else:
         await message.answer(f"{user_name} отрощено {result[0]['fat']} жировых складок")
+
 
 #Команды для группы
 @dp.message(Command("otrastit_zir"))
@@ -123,6 +172,46 @@ async def otrastir_zir_group(message: types.Message):
             await message.reply(f"Ты уже отрастил(а) складки жира, подожди {minutes} мин. {seconds} сек. чтобы отращивать складки")
         else:
             new_fat = fat + skladki
+
+        # --- СИСТЕМА ВЫПАДЕНИЯ КАРТОЧЕК ---
+        global_chance = random.randint(1, 100)
+
+        if global_chance <= 15: 
+            card_roll = random.randint(1, 100)
+    
+            if card_roll <= 60:
+            # Обычная
+                card = random.choice(COMMON_CARDS)
+            new_fat += 5
+            await message.reply_photo(
+                photo=types.FSInputFile(card["img"]), # Берет картинку из списка
+                caption=card["text"] # Берет текст из списка
+            )
+        elif card_roll <= 94:
+            # Редкая
+            card = random.choice(RARE_CARDS)
+            new_fat += 15
+            await message.reply_photo(
+                photo=types.FSInputFile(card["img"]),
+                caption=card["text"]
+            )
+        elif card_roll <= 99:
+            # Легендарная
+            card = random.choice(LEGENDARY_CARDS)
+            new_fat += 50
+            await message.reply_photo(
+                photo=types.FSInputFile(card["img"]),
+                caption=card["text"]
+            )
+        elif card_roll <= 100:
+            # Мистическая
+            card = random.choice(MYSTIC_CARDS)
+            new_fat += 150
+            await message.reply_photo(
+                photo=types.FSInputFile(card["img"]),
+                caption=card["text"]
+            )
+
             supabase.table('users').update({
                 'fat': new_fat, 
                 'last_click': current_time
@@ -174,6 +263,46 @@ async def grow_by_text(message: types.Message):
             await message.reply(f"Ты уже отрастил(а) складки жира, подожди {minutes} мин. {seconds} сек. чтобы отращивать складки")
         else:
             new_fat = fat + skladki
+
+        # --- СИСТЕМА ВЫПАДЕНИЯ КАРТОЧЕК ---
+        global_chance = random.randint(1, 100)
+
+        if global_chance <= 15: 
+            card_roll = random.randint(1, 100)
+    
+            if card_roll <= 60:
+            # Обычная
+                card = random.choice(COMMON_CARDS)
+            new_fat += 5
+            await message.reply_photo(
+                photo=types.FSInputFile(card["img"]), # Берет картинку из списка
+                caption=card["text"] # Берет текст из списка
+            )
+        elif card_roll <= 94:
+            # Редкая
+            card = random.choice(RARE_CARDS)
+            new_fat += 15
+            await message.reply_photo(
+                photo=types.FSInputFile(card["img"]),
+                caption=card["text"]
+            )
+        elif card_roll <= 99:
+            # Легендарная
+            card = random.choice(LEGENDARY_CARDS)
+            new_fat += 50
+            await message.reply_photo(
+                photo=types.FSInputFile(card["img"]),
+                caption=card["text"]
+            )
+        elif card_roll <= 100:
+            # Мистическая
+            card = random.choice(MYSTIC_CARDS)
+            new_fat += 150
+            await message.reply_photo(
+                photo=types.FSInputFile(card["img"]),
+                caption=card["text"]
+            )
+
             supabase.table('users').update({
                 'fat': new_fat, 
                 'last_click': current_time
