@@ -21,21 +21,28 @@ dp = Dispatcher()
 
 # --- СПИСКИ КАРТОЧЕК (КАРТИНКА + ТЕКСТ) ---
 COMMON_CARDS = [
-    {"img": "com1.jpg", "text": "Тебе выпала обычная карточка 'Булочка подушка'. Бонус +5 складок жира"}
-]
+    {"img": "com1.jpg", "text": "Тебе выпала обычная карточка 'Булочка подушка'. Бонус: +7 складок жира"},
+    {"img": "com2.jpg", "text": "Тебе выпала обычная карточка 'Булочка жрет дверь'. Бонус: +7 складок жира"}
+] 
 
 RARE_CARDS = [
-    {"img": "rare1.jpg", "text": "Тебе выпала редкая карточка 'Мама гриб несет попу'. Бонус: +15 складок"},
-    {"img": "rare2.jpg", "text": "Тебе выпала редкая карточка 'Зубастые Рональдо на четвереньках'. Бонус: +15 складок"}
+    {"img": "rare1.jpg", "text": "Тебе выпала редкая карточка 'Мама гриб несет попу'. Бонус: +15 складок жира"},
+    {"img": "rare2.jpg", "text": "Тебе выпала редкая карточка 'Зубастые Рональдо на четвереньках'. Бонус: +15 складок жира"},
+    {"img": "rare3.jpg", "text": "Тебе выпала редкая карточка 'Шапка из Булочки'. Бонус: +15 складок жира"}
 ]
 
 LEGENDARY_CARDS = [
-    {"img": "leg1.jpg", "text": "Поздравляю тебе выпала легендарная карточка 'Балдежная Булочка в космосе'!! Бонус: +50 складок"},
-    {"img": "leg2.jpg", "text": "Поздравляю тебе выпала легендарная карточка 'Булочка с космонавтами'. Бонус: +50 складок"}
+    {"img": "leg1.jpg", "text": "Поздравляю, тебе выпала легендарная карточка 'Балдежная Булочка в космосе'!! Бонус: +50 складок жира"},
+    {"img": "leg2.jpg", "text": "Поздравляю, тебе выпала легендарная карточка 'Булочка с космонавтами'. Бонус: +50 складок жира"},
+    {"img": "leg3.mp4", "text": "Поздравляю, тебе выпала легендарная карточка 'Жирная собака, Я твоя фанатка!!'. Бонус: +50 складок жира"}
 ]
 
 MYSTIC_CARDS = [
-    {"img": "myst.jpg", "text": "ЧТООО, мистическая карточка 'Булочка Шарик'! Бонус: +100 складок"}
+    {"img": "myst.jpg", "text": "ЧТООО, мистическая карточка 'Булочка Шарик'! Бонус: +100 складок жира"}
+]
+
+LOSS_CARDS = [
+    {"img": "loss1.jpg", "text": "Тебе выпала пройгрышная карточка 'Плачущая Булочка'. -10 складок жира", "loss": 10}
 ]
 
 @dp.message(Command("start"))
@@ -83,24 +90,43 @@ async def grow(message: types.Message):
         # --- СИСТЕМА ВЫПАДЕНИЯ КАРТОЧЕК ---
         print("ПРОВЕРКА 1: дошли до карточек")
         if random.randint(1, 100) <= 15: # 15% шанс, что карточка выпадет
-            chance = random.randint(1, 100)
+            chance = random.randint(1, 130)
     
             if chance <= 60:
                 card = random.choice(COMMON_CARDS)
-                new_fat += 5
-                await message.reply_photo(photo=types.FSInputFile(card["img"]), caption=card["text"])
+                new_fat += 7
+                if card["img"].endswith(".mp4"):
+                    await message.reply_video(video=types.FSInputFile(card["img"]), caption=card["text"])
+                else:
+                    await message.reply_photo(photo=types.FSInputFile(card["img"]), caption=card["text"])
             elif chance <= 94:
                 card = random.choice(RARE_CARDS)
                 new_fat += 15
-                await message.reply_photo(photo=types.FSInputFile(card["img"]), caption=card["text"])
+                if card["img"].endswith(".mp4"):
+                    await message.reply_video(video=types.FSInputFile(card["img"]), caption=card["text"])
+                else:
+                    await message.reply_photo(photo=types.FSInputFile(card["img"]), caption=card["text"])
             elif chance <= 99:
                 card = random.choice(LEGENDARY_CARDS)
                 new_fat += 50
-                await message.reply_photo(photo=types.FSInputFile(card["img"]), caption=card["text"])
-            else:
+                if card["img"].endswith(".mp4"):
+                    await message.reply_video(video=types.FSInputFile(card["img"]), caption=card["text"])
+                else:
+                    await message.reply_photo(photo=types.FSInputFile(card["img"]), caption=card["text"])
+            elif chance <= 100:
                 card = random.choice(MYSTIC_CARDS)
                 new_fat += 100
-                await message.reply_photo(photo=types.FSInputFile(card["img"]), caption=card["text"])
+                if card["img"].endswith(".mp4"):
+                    await message.reply_video(video=types.FSInputFile(card["img"]), caption=card["text"])
+                else:
+                    await message.reply_photo(photo=types.FSInputFile(card["img"]), caption=card["text"])
+            else:
+                card = random.choice(LOSS_CARDS)
+                new_fat -= card["loss"]
+                if card["img"].endswith(".mp4"):
+                    await message.reply_video(video=types.FSInputFile(card["img"]), caption=card["text"])
+                else:
+                    await message.reply_photo(photo=types.FSInputFile(card["img"]), caption=card["text"])
 
         else:
             pass
@@ -162,24 +188,43 @@ async def otrastir_zir_group(message: types.Message):
          # --- СИСТЕМА ВЫПАДЕНИЯ КАРТОЧЕК ---
         print("ПРОВЕРКА 1: дошли до карточек")
         if random.randint(1, 100) <= 15: # 15% шанс, что карточка выпадет
-            chance = random.randint(1, 100)
+            chance = random.randint(1, 130)
     
             if chance <= 60:
                 card = random.choice(COMMON_CARDS)
-                new_fat += 5
-                await message.reply_photo(photo=types.FSInputFile(card["img"]), caption=card["text"])
+                new_fat += 7
+                if card["img"].endswith(".mp4"):
+                    await message.reply_video(video=types.FSInputFile(card["img"]), caption=card["text"])
+                else:
+                    await message.reply_photo(photo=types.FSInputFile(card["img"]), caption=card["text"])
             elif chance <= 94:
                 card = random.choice(RARE_CARDS)
                 new_fat += 15
-                await message.reply_photo(photo=types.FSInputFile(card["img"]), caption=card["text"])
+                if card["img"].endswith(".mp4"):
+                    await message.reply_video(video=types.FSInputFile(card["img"]), caption=card["text"])
+                else:
+                    await message.reply_photo(photo=types.FSInputFile(card["img"]), caption=card["text"])
             elif chance <= 99:
                 card = random.choice(LEGENDARY_CARDS)
                 new_fat += 50
-                await message.reply_photo(photo=types.FSInputFile(card["img"]), caption=card["text"])
-            else:
+                if card["img"].endswith(".mp4"):
+                    await message.reply_video(video=types.FSInputFile(card["img"]), caption=card["text"])
+                else:
+                    await message.reply_photo(photo=types.FSInputFile(card["img"]), caption=card["text"])
+            elif chance <= 100:
                 card = random.choice(MYSTIC_CARDS)
                 new_fat += 100
-                await message.reply_photo(photo=types.FSInputFile(card["img"]), caption=card["text"])
+                if card["img"].endswith(".mp4"):
+                    await message.reply_video(video=types.FSInputFile(card["img"]), caption=card["text"])
+                else:
+                    await message.reply_photo(photo=types.FSInputFile(card["img"]), caption=card["text"])
+            else:
+                card = random.choice(LOSS_CARDS)
+                new_fat -= card["loss"]
+                if card["img"].endswith(".mp4"):
+                    await message.reply_video(video=types.FSInputFile(card["img"]), caption=card["text"])
+                else:
+                    await message.reply_photo(photo=types.FSInputFile(card["img"]), caption=card["text"])
 
         else:
             pass
@@ -193,6 +238,11 @@ async def otrastir_zir_group(message: types.Message):
 
 @dp.message(Command("show_zir"))
 async def show_zir_group(message: types.Message):
+    if message.reply_to_message:
+        target_user = message.reply_to_message.from_user
+    else:
+        target_user = message.from_user
+
     user_id = message.from_user.id
     user_name = message.from_user.first_name
 
@@ -240,24 +290,43 @@ async def grow_by_text(message: types.Message):
         # --- СИСТЕМА ВЫПАДЕНИЯ КАРТОЧЕК ---
         print("ПРОВЕРКА 1: дошли до карточек")
         if random.randint(1, 100) <= 15: # 15% шанс, что карточка выпадет
-            chance = random.randint(1, 100)
+            chance = random.randint(1, 130)
     
             if chance <= 60:
                 card = random.choice(COMMON_CARDS)
-                new_fat += 5
-                await message.reply_photo(photo=types.FSInputFile(card["img"]), caption=card["text"])
+                new_fat += 7
+                if card["img"].endswith(".mp4"):
+                    await message.reply_video(video=types.FSInputFile(card["img"]), caption=card["text"])
+                else:
+                    await message.reply_photo(photo=types.FSInputFile(card["img"]), caption=card["text"])
             elif chance <= 94:
                 card = random.choice(RARE_CARDS)
                 new_fat += 15
-                await message.reply_photo(photo=types.FSInputFile(card["img"]), caption=card["text"])
+                if card["img"].endswith(".mp4"):
+                    await message.reply_video(video=types.FSInputFile(card["img"]), caption=card["text"])
+                else:
+                    await message.reply_photo(photo=types.FSInputFile(card["img"]), caption=card["text"])
             elif chance <= 99:
                 card = random.choice(LEGENDARY_CARDS)
                 new_fat += 50
-                await message.reply_photo(photo=types.FSInputFile(card["img"]), caption=card["text"])
-            else:
+                if card["img"].endswith(".mp4"):
+                    await message.reply_video(video=types.FSInputFile(card["img"]), caption=card["text"])
+                else:
+                    await message.reply_photo(photo=types.FSInputFile(card["img"]), caption=card["text"])
+            elif chance <= 100:
                 card = random.choice(MYSTIC_CARDS)
                 new_fat += 100
-                await message.reply_photo(photo=types.FSInputFile(card["img"]), caption=card["text"])
+                if card["img"].endswith(".mp4"):
+                    await message.reply_video(video=types.FSInputFile(card["img"]), caption=card["text"])
+                else:
+                    await message.reply_photo(photo=types.FSInputFile(card["img"]), caption=card["text"])
+            else:
+                card = random.choice(LOSS_CARDS)
+                new_fat -= card["loss"]
+                if card["img"].endswith(".mp4"):
+                    await message.reply_video(video=types.FSInputFile(card["img"]), caption=card["text"])
+                else:
+                    await message.reply_photo(photo=types.FSInputFile(card["img"]), caption=card["text"])
 
         else:
             pass
@@ -271,6 +340,11 @@ async def grow_by_text(message: types.Message):
 
 @dp.message(lambda message: message.text and message.text.lower() == "посмотреть жир")
 async def check_by_text(message: types.Message):
+    if message.reply_to_message:
+        target_user = message.reply_to_message.from_user
+    else:
+        target_user = message.from_user
+
     user_id = message.from_user.id
     user_name = message.from_user.first_name
 
